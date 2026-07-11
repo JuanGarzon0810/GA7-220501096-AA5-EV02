@@ -1,0 +1,416 @@
+{
+  "info": {
+    "_postman_id": "b11a5ev02-0000-0000-0000-000000000001",
+    "name": "BARBIERE 11 - API Autenticacion (AA5-EV02 - Testing)",
+    "description": "Coleccion de pruebas con aserciones (pm.test) para el servicio web de registro e inicio de sesion de BARBIERE 11. Evidencia GA7-220501096-AA5-EV02.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Script a nivel de coleccion: se ejecuta antes de CADA peticion.",
+          "// Si aun no existe un usuario de prueba generado para esta corrida,",
+          "// se crea uno unico basado en la marca de tiempo, para que la",
+          "// coleccion pueda ejecutarse repetidas veces sin chocar con el",
+          "// error 409 (usuario duplicado).",
+          "if (!pm.collectionVariables.get('usuario_generado')) {",
+          "    const usuarioUnico = 'usuario_test_' + Date.now();",
+          "    pm.collectionVariables.set('usuario_generado', usuarioUnico);",
+          "    console.log('Usuario de prueba generado:', usuarioUnico);",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:4000/api/auth" },
+    { "key": "usuario_generado", "value": "" },
+    { "key": "password_valida", "value": "Clave1234" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Registro - caso exitoso (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('El status code es 201 (Created)', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "const cuerpo = pm.response.json();",
+              "",
+              "pm.test('La respuesta indica ok: true', function () {",
+              "    pm.expect(cuerpo.ok).to.eql(true);",
+              "});",
+              "",
+              "pm.test('El mensaje confirma el registro', function () {",
+              "    pm.expect(cuerpo.mensaje).to.eql('Usuario registrado correctamente.');",
+              "});",
+              "",
+              "pm.test('La respuesta incluye el usuario creado', function () {",
+              "    pm.expect(cuerpo.data).to.have.property('id');",
+              "    pm.expect(cuerpo.data.usuario).to.eql(pm.collectionVariables.get('usuario_generado'));",
+              "});",
+              "",
+              "pm.test('El tiempo de respuesta es menor a 2000 ms', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"{{usuario_generado}}\",\n  \"password\": \"{{password_valida}}\"\n}"
+        },
+        "url": { "raw": "{{base_url}}/registro", "host": ["{{base_url}}"], "path": ["registro"] }
+      }
+    },
+    {
+      "name": "2. Registro - usuario duplicado (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('El status code es 409 (Conflict)', function () {",
+              "    pm.response.to.have.status(409);",
+              "});",
+              "",
+              "const cuerpo = pm.response.json();",
+              "",
+              "pm.test('La respuesta indica ok: false', function () {",
+              "    pm.expect(cuerpo.ok).to.eql(false);",
+              "});",
+              "",
+              "pm.test('El mensaje indica que el usuario ya existe', function () {",
+              "    pm.expect(cuerpo.mensaje).to.include('ya está registrado');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"{{usuario_generado}}\",\n  \"password\": \"OtraClave123\"\n}"
+        },
+        "url": { "raw": "{{base_url}}/registro", "host": ["{{base_url}}"], "path": ["registro"] }
+      }
+    },
+    {
+      "name": "3. Registro - contraseña debil (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('El status code es 400 (Bad Request)', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "const cuerpo = pm.response.json();",
+              "",
+              "pm.test('La respuesta indica ok: false', function () {",
+              "    pm.expect(cuerpo.ok).to.eql(false);",
+              "});",
+              "",
+              "pm.test('El mensaje menciona la longitud minima', function () {",
+              "    pm.expect(cuerpo.mensaje).to.include('mínimo 8 caracteres');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"usuario_password_debil\",\n  \"password\": \"123\"\n}"
+        },
+        "url": { "raw": "{{base_url}}/registro", "host": ["{{base_url}}"], "path": ["registro"] }
+      }
+    },
+    {
+      "name": "4. Registro - usuario con caracteres invalidos (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('El status code es 400 (Bad Request)', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "const cuerpo = pm.response.json();",
+              "",
+              "pm.test('La respuesta indica ok: false', function () {",
+              "    pm.expect(cuerpo.ok).to.eql(false);",
+              "});",
+              "",
+              "pm.test('El mensaje menciona los caracteres permitidos', function () {",
+              "    pm.expect(cuerpo.mensaje).to.include('letras, números');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"usuario con espacios!\",\n  \"password\": \"Clave1234\"\n}"
+        },
+        "url": { "raw": "{{base_url}}/registro", "host": ["{{base_url}}"], "path": ["registro"] }
+      }
+    },
+    {
+      "name": "5. Login - autenticacion satisfactoria (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('El status code es 200 (OK)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const cuerpo = pm.response.json();",
+              "",
+              "pm.test('La respuesta indica ok: true', function () {",
+              "    pm.expect(cuerpo.ok).to.eql(true);",
+              "});",
+              "",
+              "pm.test('El mensaje es exactamente \"Autenticación satisfactoria.\"', function () {",
+              "    pm.expect(cuerpo.mensaje).to.eql('Autenticación satisfactoria.');",
+              "});",
+              "",
+              "pm.test('La respuesta incluye un token JWT', function () {",
+              "    pm.expect(cuerpo.data).to.have.property('token');",
+              "    pm.expect(cuerpo.data.token.split('.').length).to.eql(3); // formato JWT: header.payload.firma",
+              "});",
+              "",
+              "// Se guarda el token en una variable de coleccion para reutilizarlo",
+              "// en la peticion de /perfil (encadenamiento de peticiones).",
+              "pm.collectionVariables.set('token', cuerpo.data.token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"{{usuario_generado}}\",\n  \"password\": \"{{password_valida}}\"\n}"
+        },
+        "url": { "raw": "{{base_url}}/login", "host": ["{{base_url}}"], "path": ["login"] }
+      }
+    },
+    {
+      "name": "6. Login - contraseña incorrecta (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('El status code es 401 (Unauthorized)', function () {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              "",
+              "const cuerpo = pm.response.json();",
+              "",
+              "pm.test('La respuesta indica ok: false', function () {",
+              "    pm.expect(cuerpo.ok).to.eql(false);",
+              "});",
+              "",
+              "pm.test('El mensaje es el de error de autenticacion', function () {",
+              "    pm.expect(cuerpo.mensaje).to.include('Error en la autenticación');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"{{usuario_generado}}\",\n  \"password\": \"ClaveIncorrecta999\"\n}"
+        },
+        "url": { "raw": "{{base_url}}/login", "host": ["{{base_url}}"], "path": ["login"] }
+      }
+    },
+    {
+      "name": "7. Login - usuario inexistente (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('El status code es 401 (Unauthorized)', function () {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              "",
+              "const cuerpo = pm.response.json();",
+              "",
+              "pm.test('El mensaje es el mismo mensaje generico (no revela si el usuario existe)', function () {",
+              "    pm.expect(cuerpo.mensaje).to.include('Error en la autenticación');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"usuario_que_jamas_existira\",\n  \"password\": \"Clave1234\"\n}"
+        },
+        "url": { "raw": "{{base_url}}/login", "host": ["{{base_url}}"], "path": ["login"] }
+      }
+    },
+    {
+      "name": "8. Login - campos faltantes (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('El status code es 400 (Bad Request)', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "const cuerpo = pm.response.json();",
+              "",
+              "pm.test('El mensaje solicita usuario y contraseña', function () {",
+              "    pm.expect(cuerpo.mensaje).to.include('usuario y contraseña');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"{{usuario_generado}}\"\n}"
+        },
+        "url": { "raw": "{{base_url}}/login", "host": ["{{base_url}}"], "path": ["login"] }
+      }
+    },
+    {
+      "name": "9. Perfil - con token valido (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('El status code es 200 (OK)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const cuerpo = pm.response.json();",
+              "",
+              "pm.test('La respuesta indica ok: true', function () {",
+              "    pm.expect(cuerpo.ok).to.eql(true);",
+              "});",
+              "",
+              "pm.test('El perfil corresponde al usuario autenticado', function () {",
+              "    pm.expect(cuerpo.data.usuario).to.eql(pm.collectionVariables.get('usuario_generado'));",
+              "});",
+              "",
+              "pm.test('El perfil NO expone la contraseña ni su hash', function () {",
+              "    pm.expect(cuerpo.data).to.not.have.property('password');",
+              "    pm.expect(cuerpo.data).to.not.have.property('password_hash');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": { "raw": "{{base_url}}/perfil", "host": ["{{base_url}}"], "path": ["perfil"] }
+      }
+    },
+    {
+      "name": "10. Perfil - sin token (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('El status code es 401 (Unauthorized)', function () {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              "",
+              "const cuerpo = pm.response.json();",
+              "",
+              "pm.test('El mensaje indica que falta el token', function () {",
+              "    pm.expect(cuerpo.mensaje).to.include('token de acceso');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{base_url}}/perfil", "host": ["{{base_url}}"], "path": ["perfil"] }
+      }
+    },
+    {
+      "name": "11. Perfil - token invalido (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('El status code es 401 (Unauthorized)', function () {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              "",
+              "const cuerpo = pm.response.json();",
+              "",
+              "pm.test('El mensaje indica token invalido o expirado', function () {",
+              "    pm.expect(cuerpo.mensaje).to.include('Token inválido o expirado');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer token.claramente.invalido" }],
+        "url": { "raw": "{{base_url}}/perfil", "host": ["{{base_url}}"], "path": ["perfil"] }
+      }
+    }
+  ]
+}

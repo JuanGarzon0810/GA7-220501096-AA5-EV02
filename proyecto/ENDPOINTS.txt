@@ -1,0 +1,111 @@
+========================================================================
+ ENDPOINTS DE LA API — Servicio Web de Registro e Inicio de Sesión
+ BARBIERE 11 | Evidencia GA7-220501096-AA5-EV02
+ Aprendiz: Juan Esteban Garzón Riaño | Ficha: 3186590
+========================================================================
+
+URL BASE (entorno local):
+  http://localhost:4000/api/auth
+
+------------------------------------------------------------------------
+1) REGISTRAR USUARIO
+------------------------------------------------------------------------
+Método:        POST
+Endpoint:      /api/auth/registro
+URL completa:  http://localhost:4000/api/auth/registro
+Autenticación: No requiere
+
+Cuerpo (JSON):
+{
+  "usuario": "juan.garzon",
+  "password": "Clave1234"
+}
+
+Respuesta exitosa (201 Created):
+{
+  "ok": true,
+  "mensaje": "Usuario registrado correctamente.",
+  "data": { "id": 1, "usuario": "juan.garzon" }
+}
+
+Posibles errores:
+  400 Bad Request  -> datos inválidos (usuario/contraseña no cumplen las reglas)
+  409 Conflict     -> el nombre de usuario ya está registrado
+
+------------------------------------------------------------------------
+2) INICIAR SESIÓN (autenticación)
+------------------------------------------------------------------------
+Método:        POST
+Endpoint:      /api/auth/login
+URL completa:  http://localhost:4000/api/auth/login
+Autenticación: No requiere
+
+Cuerpo (JSON):
+{
+  "usuario": "juan.garzon",
+  "password": "Clave1234"
+}
+
+Respuesta exitosa (200 OK):
+{
+  "ok": true,
+  "mensaje": "Autenticación satisfactoria.",
+  "data": {
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "usuario": { "id": 1, "usuario": "juan.garzon" }
+  }
+}
+
+Respuesta de error (401 Unauthorized):
+{
+  "ok": false,
+  "mensaje": "Error en la autenticación: usuario o contraseña incorrectos."
+}
+
+Otros errores posibles:
+  400 Bad Request -> falta el usuario o la contraseña en la petición
+
+------------------------------------------------------------------------
+3) CONSULTAR PERFIL (endpoint protegido)
+------------------------------------------------------------------------
+Método:        GET
+Endpoint:      /api/auth/perfil
+URL completa:  http://localhost:4000/api/auth/perfil
+Autenticación: Requiere token JWT (obtenido en el login)
+
+Encabezado requerido:
+  Authorization: Bearer <token>
+
+Respuesta exitosa (200 OK):
+{
+  "ok": true,
+  "data": {
+    "id": 1,
+    "usuario": "juan.garzon",
+    "creado_en": "2026-07-08T10:00:00.000Z",
+    "ultimo_login": "2026-07-08T10:05:00.000Z"
+  }
+}
+
+Posibles errores:
+  401 Unauthorized -> no se envió token, o el token es inválido/expiró
+
+========================================================================
+ RESUMEN
+========================================================================
+ Método | Endpoint               | Descripción              | Auth
+ -------|-------------------------|---------------------------|------
+ POST   | /api/auth/registro      | Registrar nuevo usuario   | No
+ POST   | /api/auth/login         | Iniciar sesión            | No
+ GET    | /api/auth/perfil        | Ver perfil del usuario    | Sí (JWT)
+
+========================================================================
+ ARCHIVOS RELACIONADOS EN ESTE PROYECTO
+========================================================================
+ - docs/API.md                        -> documentación técnica completa
+ - docs/coleccion_postman.json        -> colección básica (AA5-EV01)
+ - docs/coleccion_pruebas_postman.json-> colección CON pruebas automatizadas
+                                          (pm.test) para Postman, usada en
+                                          esta evidencia AA5-EV02
+ - src/routes/authRoutes.js           -> definición de las rutas en código
+ - src/controllers/authController.js  -> lógica de cada endpoint
