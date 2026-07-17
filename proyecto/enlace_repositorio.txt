@@ -1,29 +1,7 @@
-EVIDENCIA GA7-220501096-AA5-EV01
-Proyecto: BARBIERE 11 - Servicio Web de Registro e Inicio de Sesion
+EVIDENCIA GA7-220501096-AA5-EV02
+Proyecto: BARBIERE 11 - Testing de la API con Postman
 Aprendiz: Juan Esteban Garzon Riano
 Ficha: 3186590
 
 ENLACE DEL REPOSITORIO EN GITHUB:
-[ Pega aqui la URL de tu repositorio una vez lo subas, ejemplo: ]
-https://github.com/JuanGarzon0810/GA7-220501096-AA5-EV01
-
-------------------------------------------------------------
-PASOS PARA SUBIR ESTE PROYECTO A GITHUB:
-------------------------------------------------------------
-1. Crear un repositorio vacio en GitHub, por ejemplo llamado
-   "GA7-220501096-AA5-EV01".
-
-2. Abrir una terminal dentro de la carpeta del proyecto
-   (BARBIERE11-auth-api) y ejecutar:
-
-   git remote add origin https://github.com/TU-USUARIO/GA7-220501096-AA5-EV01.git
-   git push -u origin main
-
-   Si el repositorio ya tiene contenido creado desde GitHub (README,
-   licencia, etc.), usa en su lugar:
-
-   git push -u origin main --force
-
-3. Copia la URL del repositorio y reemplaza la linea de arriba en este archivo.
-4. Vuelve a comprimir la carpeta con el nombre:
-   JUAN_ESTEBAN_GARZON_RIANO_AA5_EV01.zip
+https://github.com/JuanGarzon0810/GA7-220501096-AA5-EV02
